@@ -136,6 +136,10 @@ const Run = {
     this.nBad++; mark(w, false); this.missed.set(w.k, w);
     Snd.bad(); buzz(strong ? 120 : 40); flash('bad'); if (strong) shake($('#stage'), .8);
   },
+  assisted(w, x, y) {
+    this.nBad++; mark(w, false); this.missed.set(w.k, w);
+    Snd.drop(); FX.sparkle(x, y, 10);
+  },
   quit() { if (this.ctx) this.ctx.kill(); this.ctx = null; Snd.swish(); if (this.nOk + this.nBad > 0) renderResult(); else renderHome(); },
 };
 
@@ -156,6 +160,7 @@ function makeCtx() {
     distractors: (w, n) => Run.distractors(w, n),
     good(w, x, y) { if (!c.alive) return; Run.good(w, x, y); },
     bad(w, x, y, strong = true) { if (!c.alive) return; Run.bad(w, x, y, strong); },
+    assisted(w, x, y) { if (!c.alive) return; Run.assisted(w, x, y); },
     reveal(w) {
       const st = $('#stage'); if (!st) return; const old = $('.reveal', st); if (old) old.remove();
       st.appendChild(el('reveal', `<div class="rv-x">${ICON.cross}Oker! · <i>Has fallado</i></div><div class="rv-k">Erantzun zuzena · <i>La respuesta correcta es</i></div><div class="rv-w"><b>${esc(w.eu)}</b><span>${esc(w.es)}</span></div>`));

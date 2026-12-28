@@ -474,6 +474,8 @@ svg{display:block}
 .tile.shake{animation:shake .4s;background:#ffd0d4}
 .hintb{margin:8px auto 0;display:flex;align-items:center;gap:6px;color:#fff;border-radius:99px;padding:10px 18px;font-weight:800;font-size:14px}
 .hintb svg{width:18px;height:18px}
+.hintb{transition:opacity .3s}.hintb.off{opacity:0;pointer-events:none}
+.slot.f.h,.slots.win .slot.f.h{background:linear-gradient(180deg,#ffe98a,#ffc928);box-shadow:0 3px 0 #b8860b,inset 0 2px 0 rgba(255,255,255,.6)}
 
 /* ---- Opariak ---- */
 .g-gift{background:radial-gradient(ellipse at 50% 30%,#e2457f 0%,#9b2263 55%,#470e3d 100%)}

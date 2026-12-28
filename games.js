@@ -315,36 +315,44 @@ GAMES.letrak = {
       <div class="lt-main"><div class="slots"><div class="sgrp">${chars.map(ch => ch === ' ' ? '</div><div class="slot fix sp"></div><div class="sgrp">' : ch === '-' ? '<div class="slot fix">-</div>' : '<div class="slot"></div>').join('')}</div></div>
       <div class="tiles">${tiles.map((t, k) => `<button class="tile" style="--r:${(Math.random() * 10 - 5).toFixed(1)}deg;--d:${k * .04}s">${t}</button>`).join('')}</div>
       <button class="hintb glass">${ICON.bulb} Laguntza · <i>Pista</i></button></div></div>`;
-    const slots = $$('.slot', st); let pos = 0, errs = 0, fin = false;
+    const slots = $$('.slot', st), hb = $('.hintb', st), nL = letters.length; let pos = 0, errs = 0, hints = 0, fin = false;
     { const sl = $('.slots', st), n = chars.length, words = chars.join('').split(' '), longest = Math.max(...words.map(x => x.length)), k = n <= 10 ? n : longest; sl.style.setProperty('--sw', clamp((sl.clientWidth - 24 - (k - 1) * 5) / k, 20, 38) + 'px'); }
     const skip = () => { while (pos < chars.length && (chars[pos] === ' ' || chars[pos] === '-')) pos++; };
     skip();
-    function put(t) {
+    // Pistak ez dira akatsak: hurrengo letra jartzen dute. Hitz erdia baino gehiago pistaz osatuz gero, errepasatzeko zerrendara doa (zigorrik gabe).
+    function put(t, byHint) {
       const s = slots[pos], k = pos; pos++; skip();
+      if (byHint) s.classList.add('h');
       const tr = t.getBoundingClientRect(), sr = s.getBoundingClientRect();
       const r0 = parseFloat(getComputedStyle(t).getPropertyValue('--r')) || 0;
       t.classList.add('fly'); t.style.zIndex = 5;
       t.animate([{ transform: `rotate(${r0}deg)` }, { transform: `translate(${sr.left - tr.left + (sr.width - tr.width) / 2}px,${sr.top - tr.top + (sr.height - tr.height) / 2}px) scale(${sr.width / tr.width}) rotate(0deg)` }], { duration: 260, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' })
-        .onfinish = () => { t.classList.add('u'); s.textContent = chars[k]; s.classList.add('f'); Snd.drop(); };
+        .onfinish = land;
+      function land() { if (s.classList.contains('f')) return; t.classList.add('u'); s.textContent = chars[k]; s.classList.add('f'); Snd.drop(); }
+      setTimeout(land, 300); // animazioa geldituz gero ere (fitxa atzeko planoan...), letra beti jartzen da
       if (pos >= chars.length) {
-        fin = true;
-        c.after(320, () => { const p = elXY($('.slots', st)); $('.slots', st).classList.add('win'); c.good(w, p.x, p.y); c.finish(1200); });
+        fin = true; hb.classList.add('off');
+        c.after(320, () => {
+          const sl = $('.slots', st), p = elXY(sl); sl.classList.add('win');
+          if (hints * 2 > nL) c.assisted(w, p.x, p.y); else c.good(w, p.x, p.y);
+          c.finish(hints * 2 > nL ? 1700 : 1200);
+        });
       }
     }
     function fail() {
-      fin = true;
-      slots.forEach((s, k) => { if (!s.classList.contains('f') && !s.classList.contains('fix')) { s.textContent = chars[k]; s.classList.add('r'); } });
+      fin = true; hb.classList.add('off');
+      slots.forEach((s, k) => { if (k >= pos && !s.classList.contains('fix')) { s.textContent = chars[k]; s.classList.add('r'); } });
       const p = elXY($('.slots', st)); c.bad(w, p.x, p.y); c.finish(2200);
     }
     $$('.tile', st).forEach(t => onTap(t, () => {
       if (fin || !c.alive || t.classList.contains('fly')) return;
-      if (t.textContent === chars[pos]) { Snd.tap(); put(t); }
+      if (t.textContent === chars[pos]) { Snd.tap(); put(t, false); }
       else { errs++; t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); Snd.osc(200, 0, .14, { type: 'square', v: .05 }); buzz(40); if (errs >= 3) fail(); }
     }));
-    onTap($('.hintb', st), () => {
-      if (fin || !c.alive) return; errs++; Snd.sparkle();
-      const t = $$('.tile', st).find(x => !x.classList.contains('fly') && x.textContent === chars[pos]); if (t) put(t);
-      if (errs >= 3 && !fin) fail();
+    onTap(hb, () => {
+      if (fin || !c.alive) return;
+      const t = $$('.tile', st).find(x => !x.classList.contains('fly') && x.textContent === chars[pos]); if (!t) return;
+      hints++; Snd.sparkle(); squish(hb); put(t, true);
     });
   }
 };
