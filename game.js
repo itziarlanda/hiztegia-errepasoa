@@ -328,7 +328,7 @@ GAMES.satorrak = {
         $('.mface', h.el).textContent = faces[i % faces.length]; h.mole.classList.remove('no', 'yes', 'bonk');
         c.after(i * 180, () => { if (!answered) h.el.classList.add('up'); });
       });
-      c.after(5200, () => {
+      c.after(8500, () => {
         if (answered) return;
         holes.forEach(h => h.el.classList.remove('up'));
         c.after(450, wave);
