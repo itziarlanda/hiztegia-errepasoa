@@ -158,7 +158,7 @@ function makeCtx() {
     bad(w, x, y, strong = true) { if (!c.alive) return; Run.bad(w, x, y, strong); },
     reveal(w) {
       const st = $('#stage'); if (!st) return; const old = $('.reveal', st); if (old) old.remove();
-      st.appendChild(el('reveal', `<div class="rv-k">${ICON.check}Zuzena · <i>Respuesta correcta</i></div><div class="rv-w"><b>${esc(w.eu)}</b><span>${esc(w.es)}</span></div>`));
+      st.appendChild(el('reveal', `<div class="rv-x">${ICON.cross}Oker! · <i>Has fallado</i></div><div class="rv-k">Erantzun zuzena · <i>La respuesta correcta es</i></div><div class="rv-w"><b>${esc(w.eu)}</b><span>${esc(w.es)}</span></div>`));
     },
     unreveal() { const r = $('#stage .reveal'); if (r) { r.classList.add('out'); setTimeout(() => r.remove(), 250); } },
     finish(delay = 700) { if (finished) return; finished = true; setTimeout(() => { if (alive) Run.next(); }, delay); },

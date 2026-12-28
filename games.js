@@ -272,10 +272,21 @@ GAMES.egia = {
     function answer(v, e) {
       if (!cur || lock || !c.alive) return; lock = true;
       const ok = v === cur.truth, p = e && e.clientX != null ? { x: e.clientX, y: e.clientY } : elXY(card);
-      card.querySelector(v ? '.stamp.yes' : '.stamp.no').style.opacity = 1;
-      card.classList.add(v ? 'go-r' : 'go-l'); Snd.swish();
-      if (ok) c.good(cur.w, p.x, p.y); else { c.bad(cur.w, p.x, p.y); c.reveal(cur.w); }
-      i++; c.after(ok ? 520 : 2000, () => { c.unreveal(); show(); });
+      if (ok) {
+        card.querySelector(v ? '.stamp.yes' : '.stamp.no').style.opacity = 1;
+        card.classList.add(v ? 'go-r' : 'go-l'); Snd.swish(); c.good(cur.w, p.x, p.y);
+        i++; c.after(520, show);
+      } else {
+        card.style.transition = 'transform .3s var(--spring)'; card.style.transform = '';
+        $$('.stamp', card).forEach(s => s.style.opacity = 0);
+        card.classList.add('wrong');
+        card.insertAdjacentHTML('afterbegin', `<div class="tf-bad">${ICON.cross}Oker! · <i>Has fallado</i></div>`);
+        const es = $('.tf-es', card);
+        if (cur.truth) es.insertAdjacentHTML('afterend', `<div class="tf-fix">Bai, zuzena zen · <i>Sí, era correcta</i></div>`);
+        else { es.classList.add('strike'); es.insertAdjacentHTML('afterend', `<div class="tf-fix">${ICON.check}<b>${esc(cur.w.es)}</b></div>`); }
+        c.bad(cur.w, p.x, p.y);
+        i++; c.after(2600, () => { card.classList.add(v ? 'go-r' : 'go-l'); c.after(380, show); });
+      }
     }
     function bindSwipe(cd) {
       let x0 = null, dx = 0; const sy = $('.stamp.yes', cd), sn = $('.stamp.no', cd);

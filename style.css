@@ -179,7 +179,9 @@ svg{display:block}
 
 .reveal{position:absolute;left:14px;right:14px;bottom:max(16px,env(safe-area-inset-bottom));z-index:70;background:#fff;border-radius:24px;padding:13px 16px 14px;overflow:hidden;text-align:center;
   box-shadow:0 22px 44px -16px rgba(0,0,0,.7);animation:revIn .5s var(--spring)}
-.reveal::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#2ed3a0,#43c0f6)}
+.reveal::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#ff6b81,#ff9a6b)}
+.rv-x{display:flex;align-items:center;justify-content:center;gap:6px;font:700 19px Fredoka;color:#e5485f;margin:2px 0 3px}
+.rv-x svg{width:18px;height:18px}.rv-x i{font:700 14px Nunito;font-style:italic;opacity:.85}
 .rv-k{display:flex;align-items:center;justify-content:center;gap:6px;font:900 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:#17a074}
 .rv-k svg{width:15px;height:15px}.rv-k i{text-transform:none;letter-spacing:0;font-weight:700;opacity:.8}
 .rv-w b{display:block;font:700 27px/1.15 Fredoka;color:#2a1d6b;margin-top:3px}
@@ -535,3 +537,10 @@ svg{display:block}
 
 .sgrp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px}
 .slot.fix.sp{width:8px}
+
+.tf-card.wrong{animation:shake .45s;box-shadow:0 0 0 4px #ff6b81,0 26px 40px -18px rgba(0,0,0,.65);background:linear-gradient(180deg,#fff,#fff1f3)}
+.tf-bad{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px auto 14px;width:max-content;max-width:100%;background:#ff5d75;color:#fff;font:700 23px Fredoka;padding:8px 18px;border-radius:99px;box-shadow:0 4px 0 #c43a52;animation:popIn .4s var(--spring)}
+.tf-bad svg{width:20px;height:20px}.tf-bad i{font:700 15px Nunito;opacity:.95}
+.tf-es.strike{text-decoration:line-through;text-decoration-color:#ff5d75;text-decoration-thickness:3px;color:#9a93b8}
+.tf-fix{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;color:#15a378;font:800 15px Nunito;animation:popIn .4s .15s both var(--spring)}
+.tf-fix b{font:900 24px/1.15 Nunito}.tf-fix svg{width:20px;height:20px;flex:none}.tf-fix i{font-weight:700}
