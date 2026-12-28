@@ -310,41 +310,39 @@ GAMES.espazioa = {
   }
 };
 
-/* ---------- 4. Satorrak: whack-a-mole ---------- */
+/* ---------- 4. Satorrak: whack-a-mole (lasai: 4 sator batera, astiro) ---------- */
 GAMES.satorrak = {
-  name: 'Satorrak', emoji: '🔨', color: '#16a34a', eu: 'Jo itzulpen zuzena duen satorra!', es: '¡Golpea al topo con la traducción correcta!',
+  name: 'Satorrak', emoji: '🔨', color: '#16a34a', eu: 'Jo itzulpen zuzena duen satorra!', es: '¡Golpea al topo con la traducción correcta! (cambian de agujero, sin prisa)',
   play(st, c) {
     const w = c.words(1)[0], opts = c.options(w, 4);
     st.innerHTML = `<div class="g g-field"><div class="q-top"><div class="q-sign ${w.eu.length > 16 ? 'sm' : ''}">${esc(w.eu)}</div></div><div class="holes">${'<div class="hole"><div class="mole"><div class="msign"></div><div class="mface">🐹</div></div></div>'.repeat(6)}</div></div>`;
-    let answered = false, sinceW = 0;
-    const holes = $$('.hole', st).map(h => ({ el: h, mole: $('.mole', h), sign: $('.msign', h), busy: false, o: null }));
+    const holes = $$('.hole', st).map(h => ({ el: h, mole: $('.mole', h), sign: $('.msign', h), o: null }));
     const faces = ['🐹', '🦔', '🐭', '🐰'];
-    function popOne() {
+    let answered = false;
+    function wave() {
       if (answered || !c.alive) return;
-      const free = holes.filter(h => !h.busy);
-      if (free.length) {
-        const h = free[rand(free.length)], showing = holes.filter(x => x.busy).map(x => x.o);
-        let o;
-        if (!showing.includes(w) && (sinceW >= 2 || Math.random() < .4)) o = w;
-        else { const rest = opts.filter(x => x !== w && !showing.includes(x)); o = rest.length ? rest[rand(rest.length)] : null; }
-        if (o) {
-          sinceW = o === w ? 0 : sinceW + 1;
-          h.busy = true; h.o = o; h.sign.textContent = o.es; h.sign.className = 'msign ' + fit(o.es); $('.mface', h.el).textContent = faces[rand(faces.length)];
-          h.mole.classList.remove('no', 'yes', 'bonk'); h.el.classList.add('up');
-          c.after(1500 + Math.random() * 500, () => { if (answered) return; h.el.classList.remove('up'); c.after(180, () => { h.busy = false; }); });
-        }
-      }
-      c.after(420 + Math.random() * 380, popOne);
+      const spots = shuffle(holes).slice(0, opts.length), order = shuffle(opts);
+      holes.forEach(h => { h.o = null; });
+      spots.forEach((h, i) => {
+        h.o = order[i]; h.sign.textContent = h.o.es; h.sign.className = 'msign ' + fit(h.o.es);
+        $('.mface', h.el).textContent = faces[i % faces.length]; h.mole.classList.remove('no', 'yes', 'bonk');
+        c.after(i * 180, () => { if (!answered) h.el.classList.add('up'); });
+      });
+      c.after(5200, () => {
+        if (answered) return;
+        holes.forEach(h => h.el.classList.remove('up'));
+        c.after(450, wave);
+      });
     }
-    popOne(); c.after(250, popOne);
+    wave();
     holes.forEach(h => onTap(h.mole, e => {
-      if (answered || !c.alive || !h.el.classList.contains('up')) return;
-      answered = true; c.stopTimer(); h.mole.classList.add('bonk'); Snd.tap();
-      if (h.o === w) { h.mole.classList.add('yes'); burst(e.clientX, e.clientY, { emoji: ['💫', '⭐'], n: 8 }); c.good(w, e.clientX, e.clientY); c.finish(900); }
+      if (answered || !c.alive || !h.o || !h.el.classList.contains('up')) return;
+      answered = true; h.mole.classList.add('bonk'); Snd.tap();
+      if (h.o === w) { h.mole.classList.add('yes'); burst(e.clientX, e.clientY, { emoji: ['💫', '⭐'], n: 8 }); c.good(w, e.clientX, e.clientY); c.finish(1000); }
       else {
         h.mole.classList.add('no'); c.bad(w, e.clientX, e.clientY); c.reveal(w);
-        const g = holes.find(x => x.o === w && x.busy); if (g) { g.el.classList.add('up'); g.mole.classList.add('yes'); }
-        c.finish(1700);
+        const g = holes.find(x => x.o === w); if (g) { g.el.classList.add('up'); g.mole.classList.add('yes'); }
+        c.finish(1900);
       }
     }));
   }

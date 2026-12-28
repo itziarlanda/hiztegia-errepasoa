@@ -185,7 +185,7 @@ h1,h2,h3,.fred{font-family:'Fredoka','Nunito',system-ui,sans-serif}
 .holes{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:4px 10px;padding:6px 12px 14px}
 .hole{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .hole::after{content:"";position:absolute;bottom:2%;left:8%;right:8%;height:22%;background:radial-gradient(ellipse at 50% 40%,#3b2414 0,#5b3a1e 60%,#14532d00 72%);border-radius:50%;z-index:1}
-.mole{position:relative;z-index:2;margin-bottom:9%;transform:translateY(135%);transition:transform .16s ease-out;text-align:center;cursor:pointer;width:100%}
+.mole{position:relative;z-index:2;margin-bottom:9%;transform:translateY(135%);transition:transform .35s ease-out;text-align:center;cursor:pointer;width:100%}
 .hole.up .mole{transform:translateY(0)}
 .mface{font-size:46px;line-height:1}
 .msign{display:inline-block;background:#fff8e1;border:3px solid #8d6e63;border-radius:10px;padding:4px 8px;font-weight:800;font-size:14px;line-height:1.1;margin-bottom:2px;max-width:100%}
