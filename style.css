@@ -198,7 +198,7 @@ h1,h2,h3,.fred{font-family:'Fredoka','Nunito',system-ui,sans-serif}
 /* ---- Lasterketa (race) ---- */
 .g-road{background:#3f9d3a}
 .road{position:relative;flex:1;margin:0 8%;background:#4b5563;overflow:hidden;border-left:8px solid #fff;border-right:8px solid #fff}
-.road .ln{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:repeating-linear-gradient(180deg,#fff 0 34px,transparent 34px 68px);animation:roadmv .45s linear infinite}
+.road .ln{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:repeating-linear-gradient(180deg,#fff 0 34px,transparent 34px 68px);animation:roadmv .8s linear infinite}
 @keyframes roadmv{from{background-position:0 0}to{background-position:0 68px}}
 .gate{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 6px;will-change:transform}
 .gl{background:#fff;border-radius:12px;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-weight:800;font-size:14px;line-height:1.1;box-shadow:0 5px 0 #0004;border-top:6px solid #f59e0b}

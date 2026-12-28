@@ -254,7 +254,7 @@ GAMES.puxikak = {
     let answered = false;
     const bs = opts.map((o, i) => {
       const b = el('balloon', `<span class="${fit(o.es)}">${esc(o.es)}</span>`); b.style.setProperty('--c', cols[i]); b.style.setProperty('--bw', bw + 'px'); ar.appendChild(b);
-      const B = { el: b, o, x0: pos[i] * (W / 3) + (W / 3 - bw) / 2, y: H * .45 + Math.random() * H * .4, v: (H + 160) / (8 + Math.random() * 2.5), ph: Math.random() * 6, gone: false };
+      const B = { el: b, o, x0: pos[i] * (W / 3) + (W / 3 - bw) / 2, y: H * .45 + Math.random() * H * .4, v: (H + 160) / (12 + Math.random() * 3), ph: Math.random() * 6, gone: false };
       onTap(b, e => answer(B, e)); return B;
     });
     c.loop((dt, now) => {
@@ -363,7 +363,7 @@ GAMES.lasterketa = {
     const carW = car.offsetWidth, carY = RH - 14 - car.offsetHeight;
     const moveCar = () => { car.style.transform = `translateX(${lane * lw + lw / 2 - carW / 2}px)`; };
     moveCar();
-    $$('.tapzone i', st).forEach((z, i) => onTap(z, () => { if (!active || chosen) return; lane = i; moveCar(); Snd.tap(); chosen = true; speed = Math.max(speed, RH * 1.6); }));
+    $$('.tapzone i', st).forEach((z, i) => onTap(z, () => { if (!active || chosen) return; lane = i; moveCar(); Snd.tap(); chosen = true; speed = Math.max(speed, RH * 0.9); }));
     function nextGate() {
       if (!c.alive) return;
       if (gi >= ws.length) { c.finish(300); return; }
@@ -371,7 +371,7 @@ GAMES.lasterketa = {
       rq.textContent = w.eu; rq.className = 'q-sign' + (w.eu.length > 16 ? ' sm' : ''); rq.style.animation = 'none'; void rq.offsetWidth; rq.style.animation = '';
       gc.textContent = `${gi + 1} / ${ws.length}`;
       gate.innerHTML = opts.map(o => `<div class="gl ${fit(o.es)}">${esc(o.es)}</div>`).join('');
-      gy = -gate.offsetHeight - 10; speed = RH / 2.2; active = true; chosen = false;
+      gy = -gate.offsetHeight - 10; speed = RH / 3.6; active = true; chosen = false;
     }
     c.loop(dt => {
       if (!active) return;
