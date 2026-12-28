@@ -370,7 +370,7 @@ GAMES.lasterketa = {
     const carW = car.offsetWidth, carY = RH - 14 - car.offsetHeight;
     const moveCar = () => { car.style.transform = `translateX(${lane * lw + lw / 2 - carW / 2}px)`; };
     moveCar();
-    $$('.tapzone i', st).forEach((z, i) => onTap(z, () => { if (!active || chosen) return; lane = i; moveCar(); Snd.tap(); chosen = true; speed = Math.max(speed, RH * 0.9); }));
+    $$('.tapzone i', st).forEach((z, i) => onTap(z, () => { if (!active || chosen) return; lane = i; moveCar(); Snd.tap(); chosen = true; speed = Math.max(speed, RH * 0.5); }));
     function nextGate() {
       if (!c.alive) return;
       if (gi >= ws.length) { c.finish(300); return; }
@@ -378,7 +378,7 @@ GAMES.lasterketa = {
       rq.textContent = w.eu; rq.className = 'q-sign' + (w.eu.length > 16 ? ' sm' : ''); rq.style.animation = 'none'; void rq.offsetWidth; rq.style.animation = '';
       gc.textContent = `${gi + 1} / ${ws.length}`;
       gate.innerHTML = opts.map(o => `<div class="gl ${fit(o.es)}">${esc(o.es)}</div>`).join('');
-      gy = -gate.offsetHeight - 10; speed = RH / 3.6; active = true; chosen = false;
+      gy = -gate.offsetHeight - 10; speed = RH / 11; active = true; chosen = false;
     }
     c.loop(dt => {
       if (!active) return;
@@ -408,7 +408,7 @@ GAMES.lotu = {
     st.innerHTML = `<div class="g g-link"><div class="q-top"><div class="q-sub">Euskara ⟷ Gaztelania<small>Toca una palabra y luego su pareja</small></div></div>
       <div class="cols"><div class="col l">${L.map(i => `<button class="lk ${fit(ws[i].eu)}" data-s="l" data-i="${i}">${esc(ws[i].eu)}</button>`).join('')}</div>
       <div class="col r">${R.map(i => `<button class="lk ${fit(ws[i].es)}" data-s="r" data-i="${i}">${esc(ws[i].es)}</button>`).join('')}</div></div></div>`;
-    const pal = shuffle(['#22c55e', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#ef4444']);
+    const pal = ['#22c55e', '#16a34a', '#10b981', '#15803d', '#059669', '#4ade80'];
     let sel = null, matched = 0;
     $$('.lk', st).forEach(b => onTap(b, e => {
       if (!c.alive || b.classList.contains('done')) return;
@@ -589,7 +589,15 @@ GAMES.opariak = {
 const GAME_ORDER = ['arrantza', 'puxikak', 'espazioa', 'satorrak', 'lasterketa', 'igela', 'lotu', 'memoria', 'egia', 'opariak', 'letrak'];
 
 /* ================= SCREENS ================= */
-function sndBtn() { return `<button class="sndbtn" id="snd">${Snd.on ? '🔊' : '🔇'}</button>`; }
+function sndBtn() { return ''; }
+/* botón de sonido global: siempre visible en todas las pantallas */
+(() => {
+  const b = document.createElement('button'); b.id = 'sndg'; b.className = 'sndbtn';
+  b.textContent = Snd.on ? '🔊' : '🔇';
+  b.addEventListener('pointerdown', e => e.stopPropagation());
+  b.onclick = e => { e.stopPropagation(); Snd.on = !Snd.on; LS.set('snd', Snd.on); b.textContent = Snd.on ? '🔊' : '🔇'; Snd.init(); Snd.tap(); };
+  document.body.appendChild(b);
+})();
 function bindSnd(root) { const b = $('#snd', root); if (b) b.onclick = () => { Snd.on = !Snd.on; LS.set('snd', Snd.on); b.textContent = Snd.on ? '🔊' : '🔇'; Snd.init(); Snd.tap(); }; }
 
 function renderHome() {
@@ -673,7 +681,7 @@ function renderCards() {
   Run.pool = getPool(); Run.recent = [];
   if (Run.pool.length < 1) { toast('Aukeratu unitate bat · Elige una unidad'); return; }
   const deck = Run.words(Math.min(20, Run.pool.length)); let i = 0, ok = 0;
-  app.innerHTML = `<div class="screen"><div class="topbar"><button class="back">←</button><h2>🧠 Txartelak</h2>${sndBtn().replace('sndbtn', 'back')}</div>
+  app.innerHTML = `<div class="screen"><div class="topbar"><button class="back">←</button><h2>🧠 Txartelak</h2></div>
     <div class="fcprog"></div><div class="fc-wrap"><div class="fc"><div class="fr"><span class="tag">EU</span><div class="w1"></div><div class="tip">👆 Ukitu buelta emateko · Toca para girar</div></div><div class="bk"><span class="tag">ES</span><div class="w2"></div><div class="tip"></div></div></div></div>
     <div class="fcbtns"><button class="fcno">😕 Ez nekien<small>No lo sabía</small></button><button class="fcyes">😎 Banekien!<small>¡Lo sabía!</small></button></div></div>`;
   bindSnd(app);
