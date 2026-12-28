@@ -383,12 +383,12 @@ GAMES.lasterketa = {
       const camLook = new THREE.Vector3(0, 1.9, -6);
 
       /* egoera */
-      let gi = -1, w = null, opts = null, state = 'gap', speed = 0, gz = -80, lane = 1, carX = 0, judged = false, wasOk = false, tj = 0, tAfter = 0, hold = 1, gapT = .2, plq = $('.plqwrap', root), dots = $$('.tdots i', root), hint = $('.lanehint', root);
+      let gateIn = 1, gi = -1, w = null, opts = null, state = 'gap', speed = 0, gz = -80, lane = 1, carX = 0, judged = false, wasOk = false, tj = 0, tAfter = 0, hold = 1, gapT = .2, plq = $('.plqwrap', root), dots = $$('.tdots i', root), hint = $('.lanehint', root);
       function nextGate() {
         gi++; if (gi >= ws.length) { state = 'end'; c.finish(400); return; }
         w = ws[gi]; opts = c.options(w, 3); signs.forEach((s, i) => { s.o = opts[i]; paintSign(s, 'n'); });
         plq.innerHTML = plaque(w.eu); dots.forEach((d, k) => d.className = k < gi ? 'done' : k === gi ? 'cur' : '');
-        gz = -80; gate.position.set(0, 0, gz); gate.visible = true; state = 'approach'; judged = false; tj = 0; hint.classList.add('show'); c.unreveal();
+        gz = zStop - 22; gate.position.set(0, 0, gz); gate.scale.setScalar(.001); gateIn = 0; gate.visible = true; state = 'approach'; judged = false; tj = 0; hint.classList.add('show'); c.unreveal();
       }
       mount.addEventListener('pointerdown', e => {
         if (!c.alive || (state !== 'approach')) return;
@@ -406,7 +406,7 @@ GAMES.lasterketa = {
       c.loop(dt => {
         S.size(); t += dt;
         // abiadura
-        if (state === 'approach') { const d = zStop - gz; speed = d > .02 ? Math.min(8.5, d * .55 + .3) : 0; }
+        if (state === 'approach') { const d = zStop - gz; speed = d > .02 ? Math.min(8, d * .8 + .3) : 0; }
         else if (state === 'chosen') {
           if (!judged) { const d = zStop - gz; speed = d > .05 ? Math.min(16, d * 1.6 + 1) : 0; if (d <= .4) { tj += dt; if (tj > .3) judge(); } }
           else { tAfter += dt; if (tAfter > hold) speed = Math.min(24, speed + 28 * dt); }
@@ -420,6 +420,7 @@ GAMES.lasterketa = {
         if (gate.visible) {
           gz += mv; if (!judged && gz > zStop) gz = zStop; gate.position.z = gz;
           gate.position.y = Math.max(0, gz - (zStop + 1)) * .6;
+          if (gateIn < 1) { gateIn = Math.min(1, gateIn + dt * 2.2); const k = 1 - Math.pow(1 - gateIn, 3); gate.scale.set(1, Math.max(.001, k), 1); }
           if (gz > CZ + 3) { gate.visible = false; if (state === 'chosen') { state = 'gap'; gapT = wasOk ? .3 : .7; } }
         }
         // autoa

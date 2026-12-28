@@ -170,7 +170,7 @@ function makeCtx() {
 function splash(key, ms, cb) {
   const g = GAMES[key], play = $('#play');
   const s = el('splash', `<div class="sp-rays"></div><div class="sp-card"><div class="sp-icon">${GICON[key] ? GICON[key]() : ''}</div>
-    <div class="sp-name">${g.name}</div><div class="sp-eu">${g.eu}</div><div class="sp-es">${g.es}</div><div class="sp-tap">${ICON.play}</div></div>`);
+    <div class="sp-name">${g.name}</div><div class="sp-eu">${g.eu}</div><div class="sp-es">${g.es}</div><div class="sp-bar"><i style="animation-duration:${ms}ms"></i></div></div>`);
   s.style.setProperty('--gc', g.color); s.style.setProperty('--gc2', g.color2 || shade(g.color, -.35));
   play.appendChild(s); Snd.whoosh();
   let gone = false; const go = () => { if (gone) return; gone = true; clearTimeout(t); cb(); s.classList.add('out'); setTimeout(() => s.remove(), 420); };
