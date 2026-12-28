@@ -1,4 +1,4 @@
-/* Hiztegia A2.1 — jolasak (euskara → gaztelania). Backend gabe: dena nabigatzailean. */
+/* Hiztegia A2.1 / A2.2 — jolasak (euskara → gaztelania). Backend gabe: dena nabigatzailean. */
 'use strict';
 
 /* ================= helpers ================= */
@@ -16,8 +16,17 @@ const LS = {
 const app = $('#app');
 
 /* ================= words ================= */
-const ALL = [];
-UNITS.forEach(u => u.words.forEach(([eu, es]) => ALL.push({ eu, es, u: u.n, k: eu.toLowerCase() })));
+const LEVELS = { 'A2.1': UNITS, 'A2.2': UNITS_A22 };
+let LV = LEVELS[LS.get('lv', 'A2.1')] ? LS.get('lv', 'A2.1') : 'A2.1';
+let CUR = LEVELS[LV], ALL = [];
+const selKey = () => LV === 'A2.1' ? 'sel' : 'sel_' + LV;
+let selUnits;
+function setLevel(lv) {
+  LV = lv; CUR = LEVELS[lv]; LS.set('lv', lv);
+  ALL = []; CUR.forEach(u => u.words.forEach(([eu, es]) => ALL.push({ eu, es, u: u.n, k: eu.toLowerCase() })));
+  selUnits = new Set(LS.get(selKey(), CUR.map(u => u.n)));
+  document.title = 'Hiztegia ' + lv + ' · Jolasak';
+}
 const senseCache = new Map();
 function senses(w) {
   if (senseCache.has(w)) return senseCache.get(w);
@@ -30,7 +39,7 @@ function clash(a, b) {
 }
 const isVerb = w => /(ar|er|ir)(se)?$/.test((senses(w)[0] || '').replace(/\s.*$/, ''));
 
-let selUnits = new Set(LS.get('sel', UNITS.map(u => u.n)));
+setLevel(LV);
 function getPool() {
   const seen = new Set(), out = [];
   for (const w of ALL) if (selUnits.has(w.u) && !seen.has(w.k)) { seen.add(w.k); out.push(w); }
@@ -589,24 +598,29 @@ function renderHome() {
   const contiguous = selUnits.size === maxSel;
   app.innerHTML = `<div class="screen home">${sndBtn()}
     <header class="logo"><div class="floaties"><i style="left:4%;top:10px">🎈</i><i style="right:6%;top:46px;animation-delay:-1s">🐟</i><i style="left:12%;top:70px;animation-delay:-2s">⭐</i></div>
-      <div class="badge">A2.1</div><h1>${[...'HIZTEGIA'].map((ch, i) => `<span style="animation-delay:${i * .12}s">${ch}</span>`).join('')}</h1>
+      <div class="badge">${LV}</div><h1>${[...'HIZTEGIA'].map((ch, i) => `<span style="animation-delay:${i * .12}s">${ch}</span>`).join('')}</h1>
       <p>Jolastu eta ikasi hiztegia · <i>¡Juega y aprende el vocabulario!</i></p></header>
     <section class="card">
+      <div class="sec-h"><h2>🎓 Maila<small>Elige el nivel</small></h2></div>
+      <div class="lvls">${Object.keys(LEVELS).map(l => `<button class="lvl ${l === LV ? 'on' : ''}" data-lv="${l}">${l}<small>${LEVELS[l].reduce((a, u) => a + u.words.length, 0)} hitz</small></button>`).join('')}</div>
+    </section>
+    <section class="card">
       <div class="sec-h"><h2>📚 Unitateak<small>¿Qué unidades quieres repasar?</small></h2><span class="count">${pool.length} hitz</span></div>
-      <div class="chips">${UNITS.map(u => `<button class="chip ${selUnits.has(u.n) ? 'on' : ''}" data-u="${u.n}">${u.n}</button>`).join('')}</div>
-      <div class="unit-name" id="un">${!selUnits.size ? 'Ez dago unitaterik aukeratuta · No hay unidades seleccionadas' : contiguous && selUnits.size > 2 ? `<b>1.</b> ${esc(UNITS[0].title)} → <b>${maxSel}.</b> ${esc(UNITS[maxSel - 1].title)}` : [...selUnits].sort((a, b) => a - b).map(n => `<b>${n}.</b> ${esc(UNITS[n - 1].title)}`).join(' · ')}</div>
+      <div class="chips">${CUR.map(u => `<button class="chip ${selUnits.has(u.n) ? 'on' : ''}" data-u="${u.n}">${u.n}</button>`).join('')}</div>
+      <div class="unit-name" id="un">${!selUnits.size ? 'Ez dago unitaterik aukeratuta · No hay unidades seleccionadas' : contiguous && selUnits.size > 2 ? `<b>1.</b> ${esc(CUR[0].title)} → <b>${maxSel}.</b> ${esc(CUR[maxSel - 1].title)}` : [...selUnits].sort((a, b) => a - b).map(n => `<b>${n}.</b> ${esc(CUR[n - 1].title)}`).join(' · ')}</div>
       <div class="row"><button class="pill" data-act="all">✅ Denak</button><button class="pill" data-act="none">🧹 Garbitu</button></div>
     </section>
     <button class="big" id="go">🚀 HASI<small>Empezar · jolasak ausaz · juegos al azar</small></button>
     <div class="duo"><button class="mid" id="dict">📖 Hiztegia<small>Ver todas las palabras</small></button><button class="mid" id="fcs">🧠 Txartelak<small>Tarjetas para estudiar</small></button></div>
-    <p class="foot">${ALL.length} hitz · 14 unitate · Euskara → Gaztelania</p>
+    <p class="foot">${ALL.length} hitz · ${CUR.length} unitate · Euskara → Gaztelania</p>
   </div>`;
   bindSnd(app);
-  const save = () => { LS.set('sel', [...selUnits]); renderHome(); };
+  const save = () => { LS.set(selKey(), [...selUnits]); renderHome(); };
+  $$('.lvl').forEach(b => b.onclick = () => { if (b.dataset.lv !== LV) { setLevel(b.dataset.lv); Snd.init(); Snd.pop(); renderHome(); } });
   $$('.chip').forEach(b => b.onclick = () => { const n = +b.dataset.u; selUnits.has(n) ? selUnits.delete(n) : selUnits.add(n); Snd.init(); Snd.tap(); save(); });
   $$('.pill').forEach(b => b.onclick = () => {
     const a = b.dataset.act;
-    if (a === 'all') selUnits = new Set(UNITS.map(u => u.n));
+    if (a === 'all') selUnits = new Set(CUR.map(u => u.n));
     if (a === 'none') selUnits = new Set();
     save();
   });
@@ -617,7 +631,7 @@ function renderHome() {
 }
 
 function renderPlay() {
-  app.innerHTML = `<div id="play"><div class="hud"><button class="hud-x">✕</button><div class="hud-t">Hiztegia A2.1</div><div style="width:36px"></div></div><div id="stage"></div></div>`;
+  app.innerHTML = `<div id="play"><div class="hud"><button class="hud-x">✕</button><div class="hud-t">Hiztegia ${LV}</div><div style="width:36px"></div></div><div id="stage"></div></div>`;
   $('.hud-x').onclick = () => Run.quit();
 }
 
@@ -636,7 +650,7 @@ function renderResult() {
 }
 
 function renderDict() {
-  const units = UNITS.filter(u => selUnits.size ? selUnits.has(u.n) : true);
+  const units = CUR.filter(u => selUnits.size ? selUnits.has(u.n) : true);
   app.innerHTML = `<div class="screen"><div class="topbar"><button class="back">←</button><h2>📖 Hiztegia</h2></div>
     <input class="search" placeholder="🔍 Bilatu · Buscar (euskera o castellano)">
     <div class="card" id="dl"></div></div>`;
