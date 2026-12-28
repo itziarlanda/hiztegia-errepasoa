@@ -3,22 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#5b2be0">
+<meta name="theme-color" content="#3a1fb0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hiztegia">
 <meta name="description" content="Hiztegia A2.1 / A2.2 — jolastu eta ikasi euskarazko hiztegia (euskara → gaztelania)">
 <title>Hiztegia · Jolasak</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎈</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect x=%224%22 y=%224%22 width=%2256%22 height=%2256%22 rx=%2214%22 fill=%22%236a3df0%22/><text x=%2232%22 y=%2245%22 font-family=%22Arial Black,Arial%22 font-weight=%22900%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22>H</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<div id="app"></div>
-<script src="words.js"></script>
-<script src="words-a22.js"></script>
-<script src="game.js"></script>
+<div id="shell" data-mode="home">
+  <div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><div class="grain"></div></div>
+  <div id="app"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <button id="sndg" class="glass" aria-label="Soinua · Sonido"></button>
+</div>
+<script src="words.js?v=3"></script>
+<script src="words-a22.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="audio.js?v=3"></script>
+<script src="fx.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="games.js?v=3"></script>
+<script src="games3d.js?v=3"></script>
+<script>boot();</script>
 </body>
 </html>
