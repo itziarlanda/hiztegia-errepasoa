@@ -459,13 +459,6 @@ GAMES.espazioa = {
       sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
       const stars = add(new THREE.Points(sg, new THREE.PointsMaterial({ size: .34, map: glowTex(THREE), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xdfe6ff })));
 
-      /* planeta */
-      const pcv = document.createElement('canvas'); pcv.width = 256; pcv.height = 128; const px = pcv.getContext('2d');
-      ['#ff9a6b', '#ffb36b', '#e8796b', '#ffcf8a', '#d9686b', '#ffb36b'].forEach((cc, i) => { px.fillStyle = cc; px.fillRect(0, i * 22 - 4, 256, 26); });
-      const planet = add(new THREE.Mesh(new THREE.SphereGeometry(7, 40, 28), new THREE.MeshStandardMaterial({ map: canvasTex(THREE, r, pcv), roughness: .9 })));
-      planet.position.set(11.5, -12.5, -62); planet.rotation.z = .3;
-      const ring = add(new THREE.Mesh(new THREE.RingGeometry(9, 13, 64), new THREE.MeshBasicMaterial({ color: 0xffd9a8, transparent: true, opacity: .45, side: THREE.DoubleSide })));
-      ring.position.copy(planet.position); ring.rotation.set(1.25, .2, .3);
 
       /* ontzia */
       const ship = add(new THREE.Group()); ship.position.set(0, -1.0, 3.6); ship.scale.setScalar(.6);
@@ -532,7 +525,6 @@ GAMES.espazioa = {
       c.loop(dt => {
         S.size(); t += dt;
         const p = sg.attributes.position; for (let i = 0; i < N; i++) { let z = p.getZ(i) + dt * 7; if (z > 12) z -= 130; p.setZ(i, z); } p.needsUpdate = true;
-        planet.rotation.y += dt * .05;
         ship.position.x = Math.sin(t * .8) * .18; ship.position.y = -1.0 + Math.sin(t * 1.3) * .08;
         if (!answered) aim.rotation.set(0, 0, Math.sin(t * .8) * .12);
         ship.quaternion.slerp(aim.quaternion, 1 - Math.exp(-dt * 16));
