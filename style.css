@@ -544,3 +544,7 @@ svg{display:block}
 .tf-es.strike{text-decoration:line-through;text-decoration-color:#ff5d75;text-decoration-thickness:3px;color:#9a93b8}
 .tf-fix{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;color:#15a378;font:800 15px Nunito;animation:popIn .4s .15s both var(--spring)}
 .tf-fix b{font:900 24px/1.15 Nunito}.tf-fix svg{width:20px;height:20px;flex:none}.tf-fix i{font-weight:700}
+
+.dlegend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:0 2px 12px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:800 12px/1.25 Nunito}
+.dlegend span{display:flex;align-items:center}.dlegend b{font-weight:800}.dlegend em{display:block;font-weight:600;font-size:11px;opacity:.8}
+.dlegend .dot{margin-right:7px;box-shadow:0 0 0 2px rgba(255,255,255,.5)}

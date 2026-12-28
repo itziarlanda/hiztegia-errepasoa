@@ -294,12 +294,14 @@ function renderDict() {
   const units = CUR.filter(u => selUnits.size ? selUnits.has(u.n) : true);
   app.innerHTML = `<div class="screen dict"><div class="topbar"><button class="back glass" aria-label="Atzera">${ICON.back}</button><h2>Hiztegia <small>${LV}</small></h2></div>
     <label class="search">${ICON.search}<input placeholder="Bilatu · Buscar (euskera o castellano)" autocomplete="off"></label>
+    <div class="dlegend"><span><i class="dot"></i><b>Landu gabe<em>Sin practicar</em></b></span><span><i class="dot l1"></i><b>Ikasten<em>Aprendiendo</em></b></span><span><i class="dot l2"></i><b>Ikasita<em>Aprendida</em></b></span><span><i class="dot lx"></i><b>Errepasatzeko<em>Fallas a menudo</em></b></span></div>
     <div id="dl"></div></div>`;
   $('.back').onclick = () => { Snd.tap(); renderHome(); };
+  const sortKey = s => s.toLowerCase().replace(/^[^a-zñ0-9]+/i, '');
   const draw = q => {
     q = (q || '').trim().toLowerCase();
     $('#dl').innerHTML = units.map(u => {
-      const ws = u.words.filter(([eu, es]) => !q || eu.toLowerCase().includes(q) || es.toLowerCase().includes(q));
+      const ws = u.words.filter(([eu, es]) => !q || eu.toLowerCase().includes(q) || es.toLowerCase().includes(q)).sort((a, b) => sortKey(a[0]).localeCompare(sortKey(b[0]), 'es', { sensitivity: 'base' }));
       if (!ws.length) return '';
       return `<section class="panel dsec"><div class="uh"><span class="uh-n">${u.n}</span>${esc(u.title)} <small>${ws.length} hitz</small></div><ul class="wl">${ws.map(([eu, es]) => {
         const lv = level({ k: eu.toLowerCase() }); return `<li><b><i class="dot ${lv === 2 ? 'l2' : lv === 1 ? 'l1' : lv === -1 ? 'lx' : ''}"></i>${esc(eu)}</b><span>${esc(es)}</span></li>`;
