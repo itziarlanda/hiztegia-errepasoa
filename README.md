@@ -1,9 +1,10 @@
-# Hiztegia A2.1 · Jolasak 🎈
+# Hiztegia errepasoa · Jolasak 🎈
 
-Juegos para repasar el vocabulario (cajas **HIZTEGIA**) de las 14 unidades del nivel A2.1 de euskera.
+Juegos para repasar el vocabulario (cajas **HIZTEGIA**) del nivel A2 de euskera.
+Ahora incluye **A2.1** (14 unidades); **A2.2** se añadirá próximamente.
 Euskera → castellano. Funciona en el móvil, sin backend (solo HTML + CSS + JS).
 
-**Jugar:** https://itziarlanda.github.io/hiztegia-a2.1/
+**Jugar:** https://itziarlanda.github.io/hiztegia-errepasoa/
 
 ## Qué incluye
 - **911 palabras** extraídas de las cajas *Hiztegia* de las unidades 1–14 (`words.js`).
