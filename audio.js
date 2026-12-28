@@ -21,15 +21,33 @@ const Snd = {
         const len = c.sampleRate * 1.5, b = c.createBuffer(1, len, c.sampleRate), ch = b.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
         this.noiseBuf = b;
-        document.addEventListener('visibilitychange', () => { if (!this.ctx) return; document.hidden ? this.ctx.suspend() : this.ctx.resume(); });
+        document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) { this.ctx.suspend(); if (this._el) this._el.pause(); } else { this.ctx.resume(); if (this._el && this.on) this._el.play().catch(() => { }); } });
       } catch (e) { this.ctx = null; return; }
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') { try { this.ctx.resume(); } catch (e) { } }
+    this.unlockIOS();
     this.startMusic();
+  },
+  /* iPhone: isilik-etengailua aktibatuta badago, WebAudio mututu egiten da. Saio-mota 'playback' jarri
+     eta audio-elementu isil bat jotzen badugu, soinuak entzungo dira. */
+  unlockIOS() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { }
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios || !this.on) return;
+    if (this._el) { if (this._el.paused) this._el.play().catch(() => { }); return; }
+    try {
+      const n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf), w = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      const el = this._el = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+      el.loop = true; el.setAttribute('playsinline', ''); el.volume = .01; el.play().catch(() => { });
+    } catch (e) { }
   },
   setOn(v) {
     this.on = v; try { localStorage.setItem('hz_snd', JSON.stringify(v)); } catch (e) { }
     this.init(); if (this.master) this.master.gain.setTargetAtTime(v ? 1 : 0, this.ctx.currentTime, .05);
+    if (!v && this._el) this._el.pause();
   },
   setMusic(v) {
     this.music = v; try { localStorage.setItem('hz_mus', JSON.stringify(v)); } catch (e) { }

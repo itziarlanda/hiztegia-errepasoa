@@ -343,7 +343,8 @@ function boot() {
   for (const k in GAMES) GAMES[k].key = k;
   FX.init($('#fx'));
   initSndBtn();
-  document.addEventListener('pointerdown', () => Snd.init(), { once: true });
+  const wake = () => { if (!Snd.ctx || Snd.ctx.state !== 'running' || (Snd._el && Snd._el.paused)) Snd.init(); };
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wake, true));
   renderHome();
   if (typeof T3 !== 'undefined') setTimeout(() => T3.preload(), 1500);
 }
